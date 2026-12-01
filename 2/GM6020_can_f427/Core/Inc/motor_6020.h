@@ -17,7 +17,9 @@ typedef struct
     uint16_t angle;        //电机角度
     int16_t speed_rpm;    //电机转速
     int16_t torque_current; //电机电流
+    uint32_t last_update_time; //上次更新的时间戳
     uint8_t temperature;   //电机温度
+    uint32_t rx_count;
 }gm6020_t;
 
 extern volatile gm6020_t gm6020[GM6020_NUM];

@@ -113,7 +113,7 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan_ptr)
             gm6020[idx].rx_count++; //接收计数
         }
     }
-
+ 
 }
 
 
@@ -121,5 +121,12 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan_ptr)
 void motor_6020_poll(void)
 {
     uint32_t now=HAL_GetTick();
-    for(uint8_t i=0;i<GM6020_NUM;i++)
+    uint8_t i;
+    for(i=0u;i<GM6020_NUM;i++)
+    {
+        if(gm6020[i].online && (now - gm6020[i].last_update_time) > 200U)
+        {
+            gm6020[i].online = 0U; //标记掉线
+        }
+    }
 }

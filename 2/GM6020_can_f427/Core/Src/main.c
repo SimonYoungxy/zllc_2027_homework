@@ -24,7 +24,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "motor_6020.h"
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -91,16 +92,48 @@ int main(void)
   MX_CAN1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  motor_6020_init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    static uint32_t t_print=0U;
+    static char     line[80];
+
+    motor_6020_poll();//掉线检测
+
+    if(HAL_GetTick()-t_print>=100U)
+    {
+      uint8_t i;
+      t_print =HAL_GetTick();
+
+      for(i=1U;i<GM6020_NUM;i++)
+      {
+        int len;
+
+        if(gm6020[i].online) continue;
+
+        len = snprint(line, sizeof(line),
+                      "M%u ang=%4u spd=%6d cur=%6d T=%2u cnt=%lu\r\n",
+                      gm6020[i].id,
+                      gm6020[i].angle,
+                      gm6020[i].torque_current,
+                      gm6020[i].speed_rpm,
+                      gm6020[i].temperature,
+                      (unsigned long)gm6020[i].rx_count);
+
+        if(len>0 && len<(int)sizeof(line))
+        {
+          HAL_UART_Transmit(&huart1, (uint8_t*)line, (uint16_t)len, 20U);
+        }
+      }
+    }
   }
   /* USER CODE END 3 */
 }
